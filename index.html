@@ -3,394 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal do Aluno - Banco de Provas</title>
+    <title>Banco de provas - Colégio Saber Viver</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#1e3a8a',
-                        secondary: '#3b82f6',
-                        accent: '#f59e0b',
-                        background: '#f8fafc',
-                        surface: '#ffffff',
-                        textMain: '#0f172a',
-                        textMuted: '#64748b'
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
-        .chart-container { position: relative; width: 100%; max-width: 350px; margin-left: auto; margin-right: auto; height: 250px; max-height: 250px; }
-        .tab-active { border-bottom: 2px solid #3b82f6; color: #1e3a8a; font-weight: 600; }
-        .tab-inactive { color: #64748b; }
-        .tab-inactive:hover { color: #3b82f6; }
-        .hide-scroll::-webkit-scrollbar { display: none; }
-        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-    <!-- Chosen Palette: Edu-Calm (Slate backgrounds, Deep Blue primary, Bright Blue secondary, Amber accents) -->
-    <!-- Application Structure Plan: The SPA acts as the digital front-end for the requested file repository. It uses a dashboard layout. Top section provides context and QR code deployment info. A 'Quick Access' section fulfills the mandatory differential (Top 10/Last 3). A visual summary chart provides overview stats. The core is an interactive 'File Explorer' using tabs for categories (ENEM, SSA) and accordions for years, making the deep folder structure easy to navigate on mobile devices (the primary target for a QR code). -->
-    <!-- Visualization & Content Choices: 1. Doughnut Chart (Chart.js): Shows the composition of the database (ENEM vs SSAs) to provide immediate context of volume. No SVG used. 2. Tabbed Interface: Groups content logically. 3. List/Card UI: Replaces standard file trees with touch-friendly elements. Icons are Unicode. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
-</head>
-<body class="antialiased">
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        
+        .header-blue { background-color: #1e3a8a; }
+        
+        .logo-img {
+            max-height: 140px;
+            width: auto;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+        
+        .logo-img:hover { transform: scale(1.05); }
 
-    <header class="bg-primary text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <span class="text-3xl">&#127891;</span>
-                <div>
-                    <h1 class="text-2xl font-bold tracking-tight">Acervo de Provas</h1>
-                    <p class="text-blue-200 text-sm">ENEM & SSA (UPE) - Material Oficial</p>
-                </div>
+        .tab-active { 
+            background-color: #1e3a8a; 
+            color: white; 
+            box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.3);
+            border-color: #1e3a8a; 
+        }
+
+        .exam-card {
+            transition: all 0.2s ease;
+            border-radius: 2rem;
+        }
+        .exam-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -10px rgba(0,0,0,0.1);
+        }
+    </style>
+    <script>
+        // Dados das Provas
+        const linksOficiais = {
+            enem: {
+                2024: { prova: "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D1_CD1_AZUL.pdf", gabarito: "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1_AZUL.pdf" },
+                2023: { prova: "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1_AZUL.pdf", gabarito: "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1_AZUL.pdf" },
+                2022: { prova: "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1_AZUL.pdf", gabarito: "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1_AZUL.pdf" },
+                2021: { prova: "https://download.inep.gov.br/enem/provas_e_gabaritos/2021_PV_impresso_D1_CD1_AZUL.pdf", gabarito: "https://download.inep.gov.br/enem/provas_e_gabaritos/2021_GB_impresso_D1_CD1_AZUL.pdf" },
+                2020: { prova: "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1_AZUL.pdf", gabarito: "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1_AZUL.pdf" }
+            },
+            ssa1: {
+                2024: { prova: "https://processoingresso.upe.pe.gov.br/arquivos/ssa1/SSA1-2024-PROVA-DIA1.pdf", gabarito: "https://processoingresso.upe.pe.gov.br/arquivos/ssa1/SSA1-2024-GABARITO-DEFINITIVO.pdf" },
+                2023: { prova: "https://processoingresso.upe.pe.gov.br/arquivos/ssa1/SSA1-2023-PROVA-DIA1.pdf", gabarito: "https://processoingresso.upe.pe.gov.br/arquivos/ssa1/SSA1-2023-GABARITO-DEFINITIVO.pdf" }
+            },
+            ssa2: {
+                2024: { prova: "https://processoingresso.upe.pe.gov.br/arquivos/ssa2/SSA2-2024-PROVA-DIA1.pdf", gabarito: "https://processoingresso.upe.pe.gov.br/arquivos/ssa2/SSA2-2024-GABARITO-DEFINITIVO.pdf" }
+            },
+            ssa3: {
+                2024: { prova: "https://processoingresso.upe.pe.gov.br/arquivos/ssa3/SSA3-2024-PROVA-DIA1.pdf", gabarito: "https://processoingresso.upe.pe.gov.br/arquivos/ssa3/SSA3-2024-GABARITO-DEFINITIVO.pdf" }
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Cabeçalho -->
+    <header class="header-blue text-white py-14 px-6 shadow-2xl text-center relative overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10 flex flex-col items-center gap-6">
+            
+            <!-- LOGO: O navegador vai procurar o arquivo "logo.png" que você subir no GitHub -->
+            <img src="logo.png" 
+                 alt="Logo Colégio Saber Viver" 
+                 class="logo-img"
+                 onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';">
+            
+            <!-- Texto caso a imagem falhe ao carregar -->
+            <div id="logo-fallback" class="hidden">
+                <span class="text-4xl">🏫</span>
+                <h2 class="text-2xl font-bold">Colégio Saber Viver</h2>
             </div>
-            <div class="bg-blue-900 rounded-lg p-2 text-sm text-center border border-blue-700">
-                <span class="block font-semibold text-accent">&#128241; Acesso via QR Code</span>
-                Sugestão de Nome: <br/><span class="font-mono text-white">"Banco de Provas Oficial"</span>
+
+            <div>
+                <h1 class="text-3xl md:text-5xl font-black tracking-tighter mb-2 uppercase">Acervo de Provas</h1>
+                <p class="text-orange-400 font-bold text-lg md:text-xl tracking-wide">Excelência no Ensino e na Preparação</p>
             </div>
         </div>
+        
+        <!-- Detalhes Visuais -->
+        <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-blue-500 rounded-full opacity-10 blur-3xl"></div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
-
-        <section id="orientacoes">
-            <h2 class="text-xl font-bold text-primary mb-2 flex items-center gap-2">&#128204; Sobre este Material</h2>
-            <p class="text-textMuted mb-4">
-                Este portal organiza provas e gabaritos oficiais coletados do INEP e UPE. Todos os arquivos estão em formato PDF, padronizados, organizados por ano e dia de aplicação para facilitar seus estudos.
+    <main class="max-w-4xl mx-auto px-4 -mt-10 relative z-20 space-y-8">
+        
+        <!-- Mensagem de Introdução -->
+        <section class="bg-white rounded-[2.5rem] p-8 md:p-10 shadow-xl border border-blue-50">
+            <h2 class="text-2xl font-bold text-blue-900 mb-3">Sobre este Portal</h2>
+            <p class="text-slate-600 leading-relaxed">
+                Este espaço foi organizado pelo <strong>Colégio Saber Viver</strong> para auxiliar você, estudante, em sua jornada rumo à aprovação. Aqui você encontra as provas e gabaritos oficiais das últimas edições do ENEM e SSA. Use este material para praticar e se familiarizar com os exames.
             </p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-surface p-4 rounded-xl shadow-sm border border-slate-100 flex items-start gap-3">
-                    <span class="text-2xl text-secondary">&#128194;</span>
-                    <div>
-                        <h3 class="font-semibold text-textMain">Estrutura Lógica</h3>
-                        <p class="text-xs text-textMuted mt-1">Pastas separadas por Exame > Ano > Arquivos padronizados (sem espaços).</p>
-                    </div>
-                </div>
-                <div class="bg-surface p-4 rounded-xl shadow-sm border border-slate-100 flex items-start gap-3">
-                    <span class="text-2xl text-green-500">&#10004;&#65039;</span>
-                    <div>
-                        <h3 class="font-semibold text-textMain">Fontes Oficiais</h3>
-                        <p class="text-xs text-textMuted mt-1">Materiais extraídos diretamente dos portais do INEP e Universidade de Pernambuco.</p>
-                    </div>
-                </div>
-                <div class="bg-surface p-4 rounded-xl shadow-sm border border-slate-100 flex items-start gap-3">
-                    <span class="text-2xl text-accent">&#128279;</span>
-                    <div>
-                        <h3 class="font-semibold text-textMain">Link Único</h3>
-                        <p class="text-xs text-textMuted mt-1">Hospedagem centralizada (Ex: Google Drive) para geração de um único QR Code escolar.</p>
-                    </div>
-                </div>
-            </div>
         </section>
 
-        <section id="acesso-rapido" class="bg-blue-50 rounded-2xl p-6 border border-blue-100">
-            <h2 class="text-xl font-bold text-primary mb-4 flex items-center gap-2">&#9889; Acesso Rápido (Recomendado)</h2>
-            <p class="text-sm text-textMuted mb-6">Seleção curada para revisões urgentes e simulados de reta final.</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <h3 class="font-bold text-textMain mb-3 border-b border-blue-200 pb-2">Top 10 Provas ENEM</h3>
-                    <div class="grid grid-cols-5 gap-2" id="top-enem-container">
-                    </div>
-                </div>
-                <div>
-                    <h3 class="font-bold text-textMain mb-3 border-b border-blue-200 pb-2">Últimas 3 Provas SSA</h3>
-                    <div class="space-y-3" id="top-ssa-container">
-                    </div>
-                </div>
-            </div>
-        </section>
+        <!-- Filtros -->
+        <div class="flex flex-wrap gap-3 justify-center">
+            <button onclick="switchTab('enem')" id="btn-enem" class="px-8 py-3 rounded-2xl border-2 border-blue-900 text-blue-900 font-extrabold tab-btn tab-active transition-all uppercase text-xs tracking-widest">ENEM</button>
+            <button onclick="switchTab('ssa1')" id="btn-ssa1" class="px-8 py-3 rounded-2xl border-2 border-blue-900 text-blue-900 font-extrabold tab-btn transition-all uppercase text-xs tracking-widest hover:bg-white">SSA 1</button>
+            <button onclick="switchTab('ssa2')" id="btn-ssa2" class="px-8 py-3 rounded-2xl border-2 border-blue-900 text-blue-900 font-extrabold tab-btn transition-all uppercase text-xs tracking-widest hover:bg-white">SSA 2</button>
+            <button onclick="switchTab('ssa3')" id="btn-ssa3" class="px-8 py-3 rounded-2xl border-2 border-blue-900 text-blue-900 font-extrabold tab-btn transition-all uppercase text-xs tracking-widest hover:bg-white">SSA 3</button>
+        </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            
-            <section class="lg:col-span-1 bg-surface p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-bold text-primary mb-4 text-center">Composição do Acervo</h2>
-                <p class="text-xs text-textMuted text-center mb-4">Distribuição de arquivos disponíveis no banco de dados.</p>
-                <div class="chart-container">
-                    <canvas id="acervoChart"></canvas>
-                </div>
-                <div class="mt-6 text-sm text-textMuted">
-                    <ul class="space-y-1">
-                        <li class="flex justify-between"><span>ENEM (2009-2024):</span> <span class="font-semibold text-textMain">~60 Arqs</span></li>
-                        <li class="flex justify-between"><span>SSA 1 (Últimos 5+ anos):</span> <span class="font-semibold text-textMain">~10 Arqs</span></li>
-                        <li class="flex justify-between"><span>SSA 2 (Últimos 5+ anos):</span> <span class="font-semibold text-textMain">~10 Arqs</span></li>
-                        <li class="flex justify-between"><span>SSA 3 (Últimos 5+ anos):</span> <span class="font-semibold text-textMain">~10 Arqs</span></li>
-                    </ul>
-                </div>
-            </section>
-
-            <section class="lg:col-span-2 bg-surface rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="bg-slate-100 p-4 border-b border-slate-200">
-                    <h2 class="text-lg font-bold text-primary flex items-center gap-2">&#128450;&#65039; Explorador de Arquivos</h2>
-                    <p class="text-xs text-textMuted">Navegue pelas pastas virtuais para acessar os downloads.</p>
-                </div>
-
-                <div class="flex overflow-x-auto hide-scroll border-b border-slate-200">
-                    <button class="px-6 py-3 text-sm focus:outline-none whitespace-nowrap tab-btn tab-active" data-target="enem">ENEM</button>
-                    <button class="px-6 py-3 text-sm focus:outline-none whitespace-nowrap tab-btn tab-inactive" data-target="ssa1">SSA 1</button>
-                    <button class="px-6 py-3 text-sm focus:outline-none whitespace-nowrap tab-btn tab-inactive" data-target="ssa2">SSA 2</button>
-                    <button class="px-6 py-3 text-sm focus:outline-none whitespace-nowrap tab-btn tab-inactive" data-target="ssa3">SSA 3</button>
-                </div>
-
-                <div class="p-4 bg-slate-50 min-h-[400px]">
-                    <div id="content-enem" class="tab-content block"></div>
-                    <div id="content-ssa1" class="tab-content hidden"></div>
-                    <div id="content-ssa2" class="tab-content hidden"></div>
-                    <div id="content-ssa3" class="tab-content hidden"></div>
-                </div>
-                
-                <div class="p-3 bg-slate-100 text-center border-t border-slate-200">
-                     <button id="viewTreeBtn" class="text-xs text-primary hover:underline font-medium">Ver Estrutura de Pastas em Texto</button>
-                </div>
-            </section>
+        <!-- Lista -->
+        <div id="file-container" class="grid gap-4">
+            <!-- Gerado via JavaScript -->
         </div>
 
     </main>
 
-    <footer class="bg-slate-800 text-slate-400 py-6 mt-12">
-        <div class="max-w-5xl mx-auto px-4 text-center">
-            <p class="text-sm">Material organizado para distribuição escolar.</p>
-            <p class="text-xs mt-2">Links configurados para apontar para o repositório em nuvem da instituição.</p>
-        </div>
+    <footer class="text-center mt-20 text-slate-400 text-sm pb-10">
+        <p>© 2024 Colégio Saber Viver - Todos os direitos reservados</p>
     </footer>
 
-    <div id="treeModal" class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden flex justify-center items-center p-4">
-        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[80vh] flex flex-col">
-            <div class="flex justify-between items-center p-4 border-b">
-                <h3 class="font-bold text-lg text-primary">Estrutura de Pastas (Para Upload)</h3>
-                <button id="closeModal" class="text-slate-500 hover:text-red-500 text-2xl font-bold">&times;</button>
-            </div>
-            <div class="p-4 overflow-y-auto bg-slate-900 text-green-400 font-mono text-xs whitespace-pre">
-&#128193; BANCO DE PROVAS – ENEM E SSA
-&#9500;&#9472;&#9472; &#128193; ENEM
-&#9474;   &#9500;&#9472;&#9472; &#128193; 2024
-&#9474;   &#9474;   &#9500;&#9472;&#9472; Prova_Dia1.pdf
-&#9474;   &#9474;   &#9500;&#9472;&#9472; Prova_Dia2.pdf
-&#9474;   &#9474;   &#9500;&#9472;&#9472; Gabarito_Dia1.pdf
-&#9474;   &#9474;   &#9492;&#9472;&#9472; Gabarito_Dia2.pdf
-&#9474;   &#9500;&#9472;&#9472; &#128193; 2023
-&#9474;   &#9492;&#9472;&#9472; ... (até 2009)
-&#9500;&#9472;&#9472; &#128193; SSA 1
-&#9474;   &#9500;&#9472;&#9472; &#128193; 2024
-&#9474;   &#9474;   &#9500;&#9472;&#9472; Prova.pdf
-&#9474;   &#9474;   &#9492;&#9472;&#9472; Gabarito.pdf
-&#9474;   &#9500;&#9472;&#9472; &#128193; 2023
-&#9474;   &#9492;&#9472;&#9472; ... (últimos 5 anos)
-&#9500;&#9472;&#9472; &#128193; SSA 2
-&#9474;   &#9492;&#9472;&#9472; (mesma estrutura do SSA 1)
-&#9492;&#9472;&#9472; &#128193; SSA 3
-    &#9492;&#9472;&#9472; (mesma estrutura do SSA 1)
-            </div>
-            <div class="p-4 border-t bg-slate-50 text-right">
-                <button onclick="navigator.clipboard.writeText(document.querySelector('.whitespace-pre').innerText); alert('Copiado!')" class="px-4 py-2 bg-secondary text-white rounded text-sm hover:bg-blue-600 transition">Copiar Estrutura</button>
-            </div>
-        </div>
-    </div>
-
     <script>
-        const database = {
-            enem: Array.from({length: 16}, (_, i) => 2024 - i).map(year => ({
-                year: year,
-                files: [
-                    { name: 'Prova_Dia1.pdf', icon: '&#128196;' },
-                    { name: 'Prova_Dia2.pdf', icon: '&#128196;' },
-                    { name: 'Gabarito_Dia1.pdf', icon: '&#128221;' },
-                    { name: 'Gabarito_Dia2.pdf', icon: '&#128221;' }
-                ]
-            })),
-            ssa1: Array.from({length: 6}, (_, i) => 2024 - i).map(year => ({
-                year: year,
-                files: [
-                    { name: 'Prova.pdf', icon: '&#128196;' },
-                    { name: 'Gabarito.pdf', icon: '&#128221;' }
-                ]
-            })),
-            ssa2: Array.from({length: 6}, (_, i) => 2024 - i).map(year => ({
-                year: year,
-                files: [
-                    { name: 'Prova.pdf', icon: '&#128196;' },
-                    { name: 'Gabarito.pdf', icon: '&#128221;' }
-                ]
-            })),
-            ssa3: Array.from({length: 6}, (_, i) => 2024 - i).map(year => ({
-                year: year,
-                files: [
-                    { name: 'Prova.pdf', icon: '&#128196;' },
-                    { name: 'Gabarito.pdf', icon: '&#128221;' }
-                ]
-            }))
-        };
+        let currentTab = 'enem';
 
-        const topEnemYears = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015];
-        const topSsaYears = [2024, 2023, 2022];
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+            document.getElementById('btn-' + tab).classList.add('tab-active');
+            render();
+        }
 
-        function renderQuickAccess() {
-            const enemContainer = document.getElementById('top-enem-container');
-            topEnemYears.forEach(year => {
-                enemContainer.innerHTML += `
-                    <button onclick="openTabAndYear('enem', ${year})" class="py-2 px-1 bg-white border border-slate-200 rounded text-sm font-medium hover:bg-secondary hover:text-white transition text-center shadow-sm">
-                        ${year}
-                    </button>
-                `;
-            });
+        function render() {
+            const container = document.getElementById('file-container');
+            const data = linksOficiais[currentTab];
+            container.innerHTML = "";
 
-            const ssaContainer = document.getElementById('top-ssa-container');
-            topSsaYears.forEach(year => {
-                ssaContainer.innerHTML += `
-                    <div class="flex flex-wrap gap-2 items-center bg-white p-2 rounded border border-slate-200 shadow-sm">
-                        <span class="font-bold text-primary w-12">${year}</span>
-                        <button onclick="openTabAndYear('ssa1', ${year})" class="text-xs bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded">SSA 1</button>
-                        <button onclick="openTabAndYear('ssa2', ${year})" class="text-xs bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded">SSA 2</button>
-                        <button onclick="openTabAndYear('ssa3', ${year})" class="text-xs bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded">SSA 3</button>
+            const years = Object.keys(data).sort((a,b) => b-a);
+
+            years.forEach(year => {
+                const item = data[year];
+                container.innerHTML += `
+                    <div class="exam-card bg-white p-6 md:p-8 border border-slate-100 flex flex-col sm:flex-row justify-between items-center group">
+                        <div class="text-center sm:text-left mb-4 sm:mb-0">
+                            <span class="text-[10px] font-black text-blue-500 uppercase tracking-widest">${currentTab}</span>
+                            <h3 class="text-3xl font-black text-slate-800">Ano ${year}</h3>
+                        </div>
+                        <div class="flex gap-3 w-full sm:w-auto">
+                            <a href="${item.prova}" target="_blank" class="flex-1 sm:flex-none text-center bg-slate-100 text-slate-700 px-6 py-3 rounded-xl text-sm font-bold hover:bg-blue-900 hover:text-white transition-all">📄 PROVA</a>
+                            <a href="${item.gabarito}" target="_blank" class="flex-1 sm:flex-none text-center bg-orange-50 text-orange-700 px-6 py-3 rounded-xl text-sm font-bold hover:bg-orange-500 hover:text-white transition-all">✅ GABARITO</a>
+                        </div>
                     </div>
                 `;
             });
         }
 
-        function renderExplorer() {
-            Object.keys(database).forEach(category => {
-                const container = document.getElementById(`content-${category}`);
-                let html = '<div class="space-y-2">';
-                
-                database[category].forEach(item => {
-                    html += `
-                        <div class="border border-slate-200 rounded-lg bg-white overflow-hidden" id="folder-${category}-${item.year}">
-                            <button class="w-full text-left px-4 py-3 bg-white hover:bg-slate-50 flex justify-between items-center font-medium text-textMain transition" onclick="toggleFolder(this)">
-                                <span class="flex items-center gap-2">&#128193; ${item.year}</span>
-                                <span class="text-slate-400 text-xs transition-transform transform duration-200 indicator">&#9660;</span>
-                            </button>
-                            <div class="hidden px-4 pb-3 pt-1 border-t border-slate-100 bg-slate-50 folder-content">
-                                <ul class="space-y-2 mt-2">
-                                    ${item.files.map(file => `
-                                        <li>
-                                            <a href="#" onclick="alert('Link simulado para o Google Drive: ${category.toUpperCase()}/${item.year}/${file.name}')" class="flex items-center gap-2 text-sm text-secondary hover:underline p-2 hover:bg-blue-50 rounded transition">
-                                                <span>${file.icon}</span>
-                                                <span class="font-mono text-slate-700">${file.name}</span>
-                                            </a>
-                                        </li>
-                                    `).join('')}
-                                </ul>
-                            </div>
-                        </div>
-                    `;
-                });
-                html += '</div>';
-                container.innerHTML = html;
-            });
-        }
-
-        function toggleFolder(btn) {
-            const content = btn.nextElementSibling;
-            const indicator = btn.querySelector('.indicator');
-            const isHidden = content.classList.contains('hidden');
-            
-            document.querySelectorAll('.folder-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.indicator').forEach(el => el.style.transform = 'rotate(0deg)');
-
-            if (isHidden) {
-                content.classList.remove('hidden');
-                indicator.style.transform = 'rotate(180deg)';
-                btn.parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        }
-
-        function openTabAndYear(category, year) {
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                b.classList.remove('tab-active');
-                b.classList.add('tab-inactive');
-                if(b.dataset.target === category) {
-                    b.classList.add('tab-active');
-                    b.classList.remove('tab-inactive');
-                }
-            });
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-            document.getElementById(`content-${category}`).classList.remove('hidden');
-
-            setTimeout(() => {
-                const folderId = `folder-${category}-${year}`;
-                const folderDiv = document.getElementById(folderId);
-                if(folderDiv) {
-                    const btn = folderDiv.querySelector('button');
-                    const content = btn.nextElementSibling;
-                    if(content.classList.contains('hidden')){
-                        toggleFolder(btn);
-                    } else {
-                        folderDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }
-                    
-                    folderDiv.classList.add('ring-2', 'ring-accent', 'ring-offset-2');
-                    setTimeout(() => folderDiv.classList.remove('ring-2', 'ring-accent', 'ring-offset-2'), 2000);
-                }
-            }, 100);
-        }
-
-        function initTabs() {
-            const btns = document.querySelectorAll('.tab-btn');
-            btns.forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    btns.forEach(b => { b.classList.remove('tab-active'); b.classList.add('tab-inactive'); });
-                    e.target.classList.add('tab-active');
-                    e.target.classList.remove('tab-inactive');
-                    
-                    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-                    document.getElementById(`content-${e.target.dataset.target}`).classList.remove('hidden');
-                });
-            });
-        }
-
-        function initChart() {
-            const ctx = document.getElementById('acervoChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['ENEM', 'SSA 1', 'SSA 2', 'SSA 3'],
-                    datasets: [{
-                        data: [64, 12, 12, 12],
-                        backgroundColor: ['#1e3a8a', '#3b82f6', '#60a5fa', '#93c5fd'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '70%',
-                    plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } } },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return ' ' + context.label + ': ~' + context.raw + ' arquivos';
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        function initModal() {
-            const modal = document.getElementById('treeModal');
-            document.getElementById('viewTreeBtn').addEventListener('click', () => modal.classList.remove('hidden'));
-            document.getElementById('closeModal').addEventListener('click', () => modal.classList.add('hidden'));
-            modal.addEventListener('click', (e) => { if(e.target === modal) modal.classList.add('hidden') });
-        }
-
-        window.onload = () => {
-            renderQuickAccess();
-            renderExplorer();
-            initTabs();
-            initChart();
-            initModal();
-        };
+        window.onload = render;
     </script>
 </body>
 </html>
